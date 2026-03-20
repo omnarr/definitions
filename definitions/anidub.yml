@@ -1,0 +1,43 @@
+---
+id: anidub
+name: Anidub
+description: "Anidub is RUSSIAN anime voiceover group and eponymous anime tracker."
+type: semi-private
+language: ru-RU
+encoding: UTF-8
+requestDelay: 2
+links:
+  - https://tr.anidub.com/
+script: anidub.lua
+
+settings:
+  - name: username
+    type: text
+    label: Username
+  - name: password
+    type: password
+    label: Password
+
+caps:
+  categorymappings:
+    - {id: "2", cat: TV/Anime, desc: "Аниме TV"}
+    - {id: "3", cat: Movies, desc: "Аниме Фильмы"}
+    - {id: "4", cat: TV/Anime, desc: "Аниме OVA"}
+    - {id: "5", cat: TV/Anime, desc: "Аниме ONA"}
+    - {id: "6", cat: TV, desc: "Дорамы / Японские"}
+    - {id: "7", cat: TV, desc: "Дорамы / Корейские"}
+    - {id: "8", cat: TV, desc: "Дорамы / Китайские"}
+    - {id: "9", cat: TV, desc: "Дорамы"}
+    - {id: "10", cat: TV/Anime, desc: "Аниме Ongoing"}
+    - {id: "11", cat: TV/Anime, desc: "Многосерийный сёнэн"}
+    - {id: "12", cat: Other, desc: "Анонсы"}
+    - {id: "13", cat: XXX, desc: "18+"}
+    - {id: "14", cat: TV/Anime, desc: "Законченные сериалы"}
+    - {id: "15", cat: Books/Comics, desc: "Манга"}
+    - {id: "16", cat: Audio, desc: "OST"}
+    - {id: "17", cat: Audio, desc: "Подкасты"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep]
+    movie-search: [q]
+  allowrawsearch: true

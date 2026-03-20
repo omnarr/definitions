@@ -1,0 +1,97 @@
+---
+id: rutracker-org
+name: RuTracker.org
+description: "RuTracker.org is a RUSSIAN Semi-Private site with a thriving file-sharing community"
+type: semi-private
+language: ru-RU
+encoding: windows-1251
+requestDelay: 2
+links:
+  - https://rutracker.org/
+  - https://rutracker.net/
+  - https://rutracker.nl/
+script: rutracker-org.lua
+
+settings:
+  - name: username
+    type: text
+    label: Username
+  - name: password
+    type: password
+    label: Password
+  - name: stripcyrillic
+    type: checkbox
+    label: Strip Cyrillic Letters
+    default: "false"
+  - name: addrussiantotitle
+    type: checkbox
+    label: Add RUS to end of all titles
+    default: "false"
+
+caps:
+  categorymappings:
+    # Наше кино (Russian cinema)
+    - {id: "22", cat: Movies, desc: "Наше кино"}
+    - {id: "941", cat: Movies, desc: "Кино СССР"}
+    - {id: "1666", cat: Movies, desc: "Детские отечественные фильмы"}
+    # Зарубежное кино (Foreign cinema)
+    - {id: "7", cat: Movies/Foreign, desc: "Зарубежное кино"}
+    - {id: "187", cat: Movies/Foreign, desc: "Классика мирового кинематографа"}
+    - {id: "2090", cat: Movies/Foreign, desc: "Фильмы до 1990 года"}
+    - {id: "2221", cat: Movies/Foreign, desc: "Фильмы 1991-2000"}
+    - {id: "2091", cat: Movies/Foreign, desc: "Фильмы 2001-2005"}
+    - {id: "2092", cat: Movies/Foreign, desc: "Фильмы 2006-2010"}
+    - {id: "2093", cat: Movies/Foreign, desc: "Фильмы 2011-2015"}
+    - {id: "2200", cat: Movies/Foreign, desc: "Фильмы 2016-2020"}
+    - {id: "1950", cat: Movies/Foreign, desc: "Фильмы 2021-2023"}
+    - {id: "252", cat: Movies/Foreign, desc: "Фильмы 2024"}
+    - {id: "934", cat: Movies/Foreign, desc: "Азиатские фильмы"}
+    - {id: "505", cat: Movies/Foreign, desc: "Индийское кино"}
+    # DVD Video
+    - {id: "93", cat: Movies/DVD, desc: "DVD Video"}
+    - {id: "101", cat: Movies/DVD, desc: "Зарубежное кино (DVD)"}
+    - {id: "100", cat: Movies/DVD, desc: "Наше кино (DVD)"}
+    # HD Video
+    - {id: "2198", cat: Movies/HD, desc: "HD Video"}
+    - {id: "313", cat: Movies/HD, desc: "Зарубежное кино (HD)"}
+    - {id: "312", cat: Movies/HD, desc: "Наше кино (HD)"}
+    - {id: "2201", cat: Movies/HD, desc: "Азиатские фильмы (HD)"}
+    - {id: "140", cat: Movies/HD, desc: "Индийское кино (HD)"}
+    # UHD Video
+    - {id: "718", cat: Movies/UHD, desc: "UHD Video"}
+    - {id: "1457", cat: Movies/UHD, desc: "Зарубежное кино (UHD)"}
+    - {id: "1940", cat: Movies/UHD, desc: "Наше кино (UHD)"}
+    # TV / Сериалы
+    - {id: "842", cat: TV, desc: "Зарубежные сериалы"}
+    - {id: "235", cat: TV, desc: "Зарубежные сериалы (HD)"}
+    - {id: "242", cat: TV, desc: "Зарубежные сериалы (UHD)"}
+    - {id: "819", cat: TV, desc: "Зарубежные сериалы (DVD)"}
+    - {id: "9", cat: TV, desc: "Наши сериалы"}
+    - {id: "189", cat: TV, desc: "Наши сериалы (HD)"}
+    - {id: "175", cat: TV, desc: "Телевизор"}
+    # Мультфильмы / Animation
+    - {id: "4", cat: TV/Anime, desc: "Мультфильмы"}
+    - {id: "921", cat: TV/Anime, desc: "Мультфильмы (HD)"}
+    - {id: "33", cat: TV/Anime, desc: "Аниме"}
+    - {id: "281", cat: TV/Anime, desc: "Аниме (HD)"}
+    # Документалистика / Documentary
+    - {id: "670", cat: TV/Documentary, desc: "Документальные фильмы и сериалы"}
+    - {id: "2393", cat: TV/Documentary, desc: "Документальные (HD)"}
+    # Музыка / Audio
+    - {id: "409", cat: Audio, desc: "Музыка (lossy)"}
+    - {id: "1125", cat: Audio/Lossless, desc: "Музыка (lossless)"}
+    # Книги / Books
+    - {id: "2157", cat: Books, desc: "Книги"}
+    - {id: "2355", cat: Audio/Audiobook, desc: "Аудиокниги"}
+    # Игры / Games
+    - {id: "5", cat: PC/Games, desc: "Игры для Windows"}
+    - {id: "139", cat: Console, desc: "Игры для консолей"}
+    # Программы / Software
+    - {id: "1012", cat: PC, desc: "Программы"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep]
+    movie-search: [q]
+    music-search: [q]
+    book-search: [q]
+  allowrawsearch: true
