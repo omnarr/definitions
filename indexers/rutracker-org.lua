@@ -83,7 +83,13 @@ function search(http, query, categories, settings)
         search_term = re.replace("[^a-zA-Zа-яА-ЯёЁ0-9]+", search_term, "%")
     end
 
-    table.insert(params, "nm=" .. url.encode(search_term or ""))
+    -- RuTracker requires windows-1251 encoded search terms in the URL
+    if search_term and search_term ~= "" then
+        local encoded_term = encoding.encode(search_term, "windows-1251")
+        table.insert(params, "nm=" .. url.encode(encoded_term))
+    else
+        table.insert(params, "nm=")
+    end
 
     -- Add category filters
     if categories and #categories > 0 then
