@@ -209,12 +209,12 @@ search:
       selector: td:nth-child(8)
       filters:
         - name: regexp
-          args: "^(\\d+) \/"
+          args: "^(\\d+) /"
     leechers:
       selector: td:nth-child(8)
       filters:
         - name: regexp
-          args: "\/ (\\d+)$"
+          args: "/ (\\d+)$"
     grabs:
       selector: td:nth-child(9)
       filters:

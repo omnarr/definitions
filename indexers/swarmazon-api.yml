@@ -79,7 +79,7 @@ search:
       selector: media_poster
       filters:
         - name: replace
-          args: ["N\/A", ""]
+          args: ["N/A", ""]
     genre:
       selector: media_genre
     description:

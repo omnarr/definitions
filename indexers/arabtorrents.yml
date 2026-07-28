@@ -177,7 +177,7 @@ search:
       attribute: href
       filters:
         - name: regexp
-          args: "torrent-category-(\\d+)\/"
+          args: "torrent-category-(\\d+)/"
     title:
       selector: td div.tooltip-target
     details:
