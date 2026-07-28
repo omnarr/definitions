@@ -1,6 +1,10 @@
 # Omnarr Indexers
 
-Community-maintained indexer definitions and TRaSH Guide presets for [Omnarr](https://github.com/omnarr/omnarr).
+Community-maintained indexer definitions and parsing rules for [Omnarr](https://github.com/omnarr/omnarr).
+
+Custom formats and quality profiles are **not** kept here. Omnarr reads those straight from
+[TRaSH-Guides/Guides](https://github.com/TRaSH-Guides/Guides), which is registered as a
+repository out of the box — a vendored copy would only go stale.
 
 Omnarr syncs this repository automatically on startup and every 6 hours. You can also trigger a manual sync from **Settings → Repositories**.
 
@@ -9,11 +13,15 @@ Omnarr syncs this repository automatically on startup and every 6 hours. You can
 ## Repository Layout
 
 ```
-definitions/          # Cardigann indexer definitions (YAML)
-docs/json/
-  radarr/
-    cf/               # TRaSH custom format definitions (JSON)
-    quality-profiles/ # TRaSH quality profile presets (JSON)
+indexers/                      # Cardigann indexer definitions (YAML)
+parsing/
+  episode-numbering.yml        # reading season/episode numbers out of filenames
+  release-attributes.yml       # resolution, source, codec, audio, HDR, group, flags
+  quality-tiers.yml            # how those attributes rank against each other
+  scoring.yml                  # weights, modifiers, thresholds
+  media-files.yml              # importable containers and the sample-size floor
+naming/
+  templates.yml                # library layout templates
 ```
 
 ---
