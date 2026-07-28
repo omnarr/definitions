@@ -21,6 +21,7 @@ parsing/
   quality-tiers.yml            # how those attributes rank against each other
   scoring.yml                  # weights, modifiers, thresholds, size bounds
   media-files.yml              # importable containers and the sample-size floor
+  custom-format-vocabulary.yml # what the numeric ids in TRaSH custom formats mean
 naming/
   templates.yml                # library layout templates
 ```
@@ -134,6 +135,7 @@ how good it is, and file it in the library. Each is documented inline; the short
 | `quality-tiers.yml` | how much better BluRay is than WEBRip, 2160p than 1080p, Atmos than AAC |
 | `scoring.yml` | how those combine into one number, plus penalties and plausible size ranges |
 | `media-files.yml` | which containers count as video, and the floor that separates an episode from a sample |
+| `custom-format-vocabulary.yml` | what the numeric source, modifier, release-type and language ids in TRaSH Guides custom formats refer to |
 | `naming/templates.yml` | the folder and file names written into the library |
 
 ### Movies and series

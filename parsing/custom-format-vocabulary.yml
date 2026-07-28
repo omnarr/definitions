@@ -1,0 +1,102 @@
+# Custom-format vocabulary
+#
+# TRaSH Guides custom formats state most of their conditions as a regex, but a
+# few are numeric identifiers borrowed from Radarr and Sonarr: which source a
+# release came from, whether it is a remux, whether it is a season pack, what
+# language it is in. Those numbers mean nothing on their own — this file is what
+# they mean.
+#
+# They are external identifiers that can change upstream, which is why they live
+# here rather than in the binary. A target value the application doesn't
+# understand is rejected at load time; a source id that quietly resolved to
+# nothing would misscore every release carrying it, and never say so.
+#
+# **The two applications number their sources differently.** Radarr and Sonarr
+# each have their own QualitySource enum, and they do not line up — id 5 is DVD
+# to Radarr and DVD to Sonarr by coincidence, but id 7 is WEB-DL to Radarr and
+# a Bluray remux to Sonarr. Hence a separate map per media type.
+#
+#   movie  — Radarr QualitySource: UNKNOWN=0 CAM=1 TELESYNC=2 TELECINE=3
+#            WORKPRINT=4 DVD=5 TV=6 WEBDL=7 WEBRIP=8 BLURAY=9
+#   series — Sonarr QualitySource: Unknown=0 Television=1 TelevisionRaw=2
+#            Web=3 WebRip=4 DVD=5 Bluray=6 BlurayRaw=7
+#
+# Each id maps to the release sources Omnarr's own parser produces (the `value`
+# list in release-attributes.yml). Omnarr treats Remux as a source in its own
+# right, where Radarr treats it as a modifier on a Bluray and Sonarr gives it a
+# separate source id — so it appears under Radarr's BLURAY *and* under Radarr's
+# REMUX modifier, and under Sonarr's BlurayRaw but not its Bluray.
+
+version: 1
+
+movie:
+  # SourceSpecification
+  sources:
+    "5": [DVDRip, DVDR] # DVD
+    "7": [WEB-DL] # WEBDL
+    "8": [WEBRip] # WEBRIP
+    "9": [BluRay, BDRip, BRRip, Remux] # BLURAY
+
+  # QualityModifierSpecification — Radarr Modifier: NONE=0 REGIONAL=1
+  # SCREENER=2 RAWHD=3 BRDISK=4 REMUX=5. Only remux and screener are understood;
+  # the rest describe distinctions Omnarr's parser does not draw.
+  # Allowed targets: remux, screener
+  quality_modifiers:
+    "5": remux
+
+series:
+  sources:
+    "1": [HDTV, PDTV] # Television
+    "3": [WEB-DL] # Web
+    "4": [WEBRip] # WebRip
+    "5": [DVDRip, DVDR] # DVD
+    "6": [BluRay, BDRip, BRRip] # Bluray
+    "7": [Remux] # BlurayRaw
+
+  # ReleaseTypeSpecification — Sonarr ReleaseType: Unknown=0 SingleEpisode=1
+  # MultiEpisode=2 SeasonPack=3.
+  # Allowed targets: single_episode, multi_episode, season_pack
+  release_types:
+    "1": single_episode
+    "2": multi_episode
+    "3": season_pack
+
+# LanguageSpecification.
+#
+# Omnarr parses no language field off a release, so each language is recognised
+# by the tokens releases actually carry. Only the ids the guides use are listed;
+# an id with no entry here is rejected rather than silently never matching.
+#
+# `original` is the pseudo-language Radarr and Sonarr use for "the audio the
+# title was made in". A release advertising a second audio track (DL, DUAL,
+# MULTi) carries it alongside the dub, and so does a release that names no
+# language at all — an untagged release is in its original language by default.
+# That last rule is what makes "Language: Not Original" correctly *not* match a
+# plain English release.
+#
+# `ignore` is stripped from the title before `pattern` is tried. It exists for
+# the original-language "DL", which would otherwise read the DL of every WEB-DL
+# as a dual-audio marker.
+languages:
+  - id: -2
+    name: original
+    ignore: '(?i)\bWEB[ ._-]?DL\b'
+    pattern: '(?i)\b(DUAL|DL)\b|(?i)\bMULTI(\b|[0-9])'
+  - id: 1
+    name: english
+    pattern: '(?i)\b(ENG|ENGLISH)\b'
+  - id: 2
+    name: french
+    pattern: '(?i)\b(FRENCH|TRUEFRENCH|VFF|VFQ|VFI|VF2|VOF|VOSTFR)\b'
+  - id: 4
+    name: german
+    pattern: '(?i)\b(GERMAN|GER|DEUTSCH)\b'
+  - id: 8
+    name: japanese
+    pattern: '(?i)\b(JAP|JAPANESE|JA)\b'
+  - id: 10
+    name: chinese
+    pattern: '(?i)\b(CHI|CHINESE|ZH)\b'
+  - id: 21
+    name: korean
+    pattern: '(?i)\b(KOR|KOREAN|KO)\b'
