@@ -1,0 +1,32 @@
+# Library naming templates
+#
+# The default layout files are given when they are imported into the library —
+# the TRaSH Guides scheme. A user who sets a template in Omnarr's naming
+# settings overrides the corresponding default here; one who never touches the
+# settings picks up corrections made in this repository on the next sync.
+#
+# Tokens are `{Name}` or `{Name:format}`:
+#
+#   {Title} {Year} {ID}                     the series or film
+#   {SeasonNumber} {EpisodeNumber}          numbers; :00 pads to two digits
+#   {EndEpisode} {EndEpisodeTitle}          the far end of a multi-episode file
+#   {EpisodeTitle}                          the episode's own name
+#   {Resolution} {Source} {Audio}           quality, from the release
+#   {Codec} {HDR} {Group}
+#
+# Anything else — including wrappers like `{tmdb-{ID}}` — passes through
+# untouched, so literal braces are safe. A token with nothing to fill it is
+# removed along with the separator that would have been left hanging, so
+# `- {EpisodeTitle} [` collapses cleanly when the episode has no title.
+#
+# Every template must be non-empty: an empty one would render every file in the
+# library to the same name.
+
+version: 1
+
+templates:
+  movie_folder: '{Title} ({Year}) {tmdb-{ID}}'
+  movie_file: '{Title} ({Year}) - [{Resolution}][{Source}][{Audio}][{Codec}][{HDR}]-{Group}'
+  tv_folder: '{Title} ({Year})'
+  season_folder: 'Season {SeasonNumber:00}'
+  episode_file: '{Title} ({Year}) - S{SeasonNumber:00}E{EpisodeNumber:00} - {EpisodeTitle} [{Resolution}][{Source}][{Audio}][{Codec}][{HDR}]-{Group}'

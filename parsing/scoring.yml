@@ -1,0 +1,66 @@
+# Release scoring rules
+#
+# How a search result is ranked against the title being searched for. These are
+# judgement calls rather than facts — how much a PROPER is worth against a
+# better resolution is a matter of taste — so they live here where they can be
+# tuned without a new binary.
+#
+# The four weights must sum to at most 1.0 and to more than 0. Modifiers are
+# applied on top of the weighted score, which is then clamped to [0, 1], so a
+# release can't be pushed above a perfect match or below zero.
+
+version: 1
+
+# What fraction of the score each signal contributes.
+weights:
+  # Fuzzy match between the release title and the library title. An IMDb ID in
+  # the release earns this in full, since the ID identifies the title outright.
+  title: 0.40
+  # Exact year match; an off-by-one year earns half, as release and theatrical
+  # years often differ.
+  year: 0.20
+  # IMDb ID found in the release title.
+  imdb: 0.25
+  # Resolution, source, codec and audio combined.
+  quality: 0.15
+
+# Applied after the weighted score. Penalties are negative.
+modifiers:
+  proper: 0.03
+  repack: 0.02
+  cam: -0.25
+  telesync: -0.20
+  screener: -0.10
+  hardcoded: -0.10
+  # The most a well-seeded torrent (or well-grabbed usenet post) can gain.
+  health: 0.05
+  # Applied when the file size falls outside size_bounds_mb.
+  odd_size: -0.05
+
+# Score at or above which a match is reported as high or medium confidence.
+confidence:
+  high: 0.75
+  medium: 0.50
+
+# What fraction of the year weight an off-by-one year earns. Release and
+# theatrical years often differ by one, so this shouldn't be zero.
+year_near_miss: 0.5
+
+# How many seeders (or usenet grabs) are worth the full modifiers.health bonus.
+# Anything beyond saturates, so a 5000-seeder release scores no better than a
+# 200-seeder one.
+health:
+  seeders_saturate_at: 100
+  grabs_saturate_at: 1000
+
+# Usenet posts lose points with age — retention gets less certain. Evaluated in
+# order, so list the oldest threshold first; the first one a post exceeds wins.
+usenet_age_penalties:
+  - {older_than_days: 1500, penalty: -0.05}
+  - {older_than_days: 365, penalty: -0.02}
+
+# A release outside these bounds is implausible for a feature and takes the
+# odd_size penalty. Megabytes. Set either to 0 to leave that side unbounded.
+size_bounds_mb:
+  min_movie: 300
+  max_movie: 81920

@@ -1,0 +1,24 @@
+# Media file rules
+#
+# Which files in a completed download are importable video. Container support
+# and the floor that separates a real episode from a sample both move over time,
+# so they live here rather than in the binary.
+
+version: 1
+
+# Containers treated as video. Matched case-insensitively, with or without the
+# leading dot. A container missing from this list is left on disk, and a
+# download holding nothing else fails with "no importable video found".
+video_extensions:
+  - mkv
+  - mp4
+  - avi
+  - m4v
+  - wmv
+  - ts
+  - flv
+  - webm
+
+# Files below this are treated as samples or extras rather than the feature.
+# Megabytes. Lower it if a legitimately short episode is being skipped.
+min_video_size_mb: 50

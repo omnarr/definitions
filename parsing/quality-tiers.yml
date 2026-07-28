@@ -1,0 +1,85 @@
+# Quality tiers
+#
+# How release attributes rank against each other: how much better a BluRay is
+# than a WEBRip, where 720p sits against 1080p. Like the scoring weights these
+# are taste rather than fact, so they live here where they can be tuned.
+#
+# Every score is 0-1. The three attributes (resolution, source, audio) are
+# averaged into the quality component of the release score, which is then worth
+# `weights.quality` of the total — see scoring.yml.
+#
+# Keys must be values the application understands; an unknown one is rejected at
+# load time rather than silently dropping a whole tier. An attribute left out
+# here scores 0, contributing nothing.
+
+version: 1
+
+# Ordering for profile-aware comparison. Only the relative order matters.
+resolution_ranks:
+  2160p: 4
+  1080p: 3
+  720p: 2
+  576p: 1
+  480p: 0
+
+# Absolute rating, used when no quality profile states a preference.
+resolution_scores:
+  2160p: 1.0
+  1080p: 0.8
+  720p: 0.5
+  576p: 0.2
+  480p: 0.2
+
+source_scores:
+  Remux: 1.0
+  BluRay: 1.0
+  WEB-DL: 0.8
+  WEBRip: 0.7
+  HDTV: 0.5
+  PDTV: 0.5
+  DVDRip: 0.4
+  BDRip: 0.4
+  BRRip: 0.4
+  CAM: 0.1
+  TS: 0.1
+  TC: 0.1
+  SCR: 0.1
+
+audio_scores:
+  Atmos: 1.0
+  TrueHD: 1.0
+  DTS-HD MA: 1.0
+  DTS-HD: 0.8
+  'DTS:X': 0.8
+  FLAC: 0.7
+  LPCM: 0.7
+  DDP5.1: 0.6
+  DD5.1: 0.6
+  EAC3: 0.6
+  DTS: 0.5
+  AC3: 0.5
+  DDP: 0.5
+  AAC: 0.3
+  MP3: 0.3
+
+# When a quality profile states a preferred resolution, a release is rated
+# against that preference instead of the absolute scale — for a profile that
+# wants 1080p, a 2160p release is a worse match than an exact hit, not a better
+# one, because it costs disk and bandwidth the user didn't ask for.
+resolution_preference:
+  # The profile's preferred resolution exactly.
+  exact: 1.0
+  # One tier above preferred.
+  one_tier_above: 0.5
+  # Two or more tiers above preferred.
+  further_above: 0.3
+  # Below the profile's minimum — effectively disqualifying.
+  below_minimum: 0.0
+  # The release states no resolution, or one not listed in resolution_ranks.
+  unknown: 0.3
+  # Between the minimum and the preferred tier, scored
+  # between_floor + between_span × (how far up that range it sits).
+  between_floor: 0.4
+  between_span: 0.5
+  # Minimum and preferred are the same tier, leaving no range to interpolate.
+  no_range: 0.5

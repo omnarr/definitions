@@ -1,0 +1,113 @@
+# Episode numbering rules
+#
+# How to read the running numbers in a release's filenames when they carry no
+# SxxExx marker at all — the anime convention of "Show Name - 13 [tags].mkv".
+#
+# The number alone is ambiguous: it may count within one season (season-relative)
+# or across the whole series (absolute). These rules decide which, by looking for
+# a season the release states about itself. When a season is found, the numbers
+# are read within it; when none is found, they are read as absolute. Either way
+# the result is only accepted if every file lands on an episode that exists, so a
+# rule that fires wrongly costs a failed import, never a misfiled library.
+#
+# Patterns are Go RE2 syntax. Test additions against real release names before
+# committing — these run against every release that reaches the import stage.
+# Note that \b is an ASCII word boundary: it never matches beside a non-ASCII
+# letter, so a Cyrillic or CJK token must be anchored some other way (see the
+# tv-dash-number pattern below, which anchors on the dash instead).
+
+version: 1
+
+# Read a season/episode marker straight out of a filename. These are tried
+# before any of the running-number logic below, and are what handle ordinary
+# scene-named TV.
+filename_patterns:
+  # Multi-episode files. Capture season, first episode, last episode. Tried
+  # first so S01E01-E02 isn't read as the single episode S01E01.
+  multi_episode:
+    # S01E01E02 — no separator between episode numbers.
+    - '(?i)S(\d{1,2})E(\d{1,3})E(\d{1,3})'
+    # S01E01-E02 and S01E01-02 — optional second E after the dash.
+    - '(?i)S(\d{1,2})E(\d{1,3})-E?(\d{1,3})'
+    # 1x01-02 and 1x01-1x02 — NxNN range with optional repeated season prefix.
+    - '(?i)(\d{1,2})x(\d{2,3})-(?:\d{1,2}x)?(\d{2,3})'
+
+  # Single episodes. Capture season in group 1, episode in group 2.
+  single_episode:
+    - '(?i)S(\d{1,2})E(\d{1,3})'
+    - '(?i)(\d{1,2})x(\d{2,3})'
+    - '(?i)Season\s*(\d{1,2})\s*Episode\s*(\d{1,3})'
+
+  # An episode number with no season of its own, captured in group 1. Only used
+  # when season_directory finds a season on the path above the file.
+  episode_only:
+    - '(?i)(?:^|[.\s_-])E(\d{2,3})(?:[.\s_-]|$)'
+
+  # A season taken from a parent directory name, captured in group 1.
+  season_directory: '(?i)Season\s*(\d{1,2})'
+
+# Bracketed sections — release group, quality, codec, CRC — stripped before
+# looking for a running number, so their digits (1080p, 2026, x264) can't be
+# mistaken for an episode.
+tag_groups: '\[[^\]]*\]|\([^)]*\)'
+
+# Anime re-release suffix, normalising 01v2 to 01. Group 1 is the number.
+version_suffix: '(?i)^(\d{1,3})v\d+$'
+
+# A roman numeral standing on its own, captured in group 1. Uppercase-only and
+# bounded by non-alphanumerics so it can't fire inside a word or on a codec tag
+# like XviD or DivX. Only well-formed numerals within roman_numerals.max count.
+roman_token: '(?:^|[^\p{L}\p{N}])([IVXLC]{1,8})(?:[^\p{L}\p{N}]|$)'
+
+# Any explicit season declaration. Its presence is what stops a release being
+# read with absolute numbering — a release that names its season is numbering
+# its files within that season.
+season_marker: '(?i)(\bS\d{1,2}\b|\bSeason\s*\d{1,2}\b|\b\d{1,2}x\d{2,3}\b)'
+
+# Each pattern states which season a release belongs to, captured in group 1.
+season_markers:
+  # S2, [S02] — the scene convention.
+  - name: season-code
+    pattern: '(?i)\bS(\d{1,2})\b'
+
+  # Season 2, Seasons 2.
+  - name: season-word
+    pattern: '(?i)\bSeasons?\s*(\d{1,2})\b'
+
+  # 2nd Season, 3rd season — common on anime releases.
+  - name: ordinal-season
+    pattern: '(?i)\b(\d{1,2})(?:st|nd|rd|th)\s*Season\b'
+
+  # ТВ-2, TV-2 — how Russian trackers write a sequel season.
+  - name: tv-dash-number
+    pattern: '(?i)(?:TV|ТВ)\s*[-–]\s*(\d{1,2})'
+
+# A pack spanning several seasons states no single season, so no season-relative
+# reading applies to it. Matching any of these abandons season detection outright.
+season_ranges:
+  - '(?i)\bS(?:easons?)?\s*\d{1,2}\s*-\s*S?\d{1,2}\b'
+
+# A roman numeral standing on its own is the anime convention for a sequel
+# season: "Mushoku Tensei II - 13" is season 2, episode 13. Only uppercase
+# numerals bounded by non-alphanumerics are considered, so words and codec tags
+# (XviD, DivX) can't be mistaken for one.
+roman_numerals:
+  enabled: true
+  # Values above this are treated as not a season marker at all.
+  max: 99
+
+# A roman numeral after one of these words is a cour or volume, not a season:
+# "Part II" is the second half of one season. Case-insensitive.
+part_prefixes:
+  - part
+  - cour
+  - vol
+  - vol.
+  - volume
+  - часть
+  - сезон-часть
+
+# Running numbers that mark an extra — an OVA, a creditless opening — rather than
+# an episode. Files numbered this way are skipped instead of failing the release.
+special_numbers:
+  - 0

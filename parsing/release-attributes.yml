@@ -1,0 +1,107 @@
+# Release attribute rules
+#
+# The tokens that turn a release title into structured fields: resolution,
+# source, codec, audio, HDR, season/episode, release group and flags. Scene and
+# tracker naming drifts, so these live here rather than in the binary.
+#
+# Order matters within each list — the first pattern that matches wins, so more
+# specific patterns must come first ("DTS-HD MA" before "DTS-HD" before "DTS").
+#
+# `value` must be one of the values the application understands; an unknown one
+# is rejected at load time rather than silently producing a field nothing reads.
+#
+# Patterns are Go RE2 syntax. Note that \b is an ASCII word boundary: it never
+# matches beside a non-ASCII letter, so a Cyrillic or CJK token must be anchored
+# some other way (or left unanchored) rather than wrapped in \b...\b.
+
+version: 1
+
+# Standalone 4-digit year (19xx or 20xx), captured in group 1.
+year: '[\.\s\-\(]((?:19|20)\d{2})[\.\s\-\)]'
+
+# Allowed values: 2160p, 1080p, 720p, 576p, 480p
+resolutions:
+  - {value: 2160p, pattern: '(?i)\b(?:2160p|4K|UHD)\b'}
+  - {value: 1080p, pattern: '(?i)\b1080p\b'}
+  - {value: 720p,  pattern: '(?i)\b720p\b'}
+  - {value: 576p,  pattern: '(?i)\b576p\b'}
+  - {value: 480p,  pattern: '(?i)\b480p\b'}
+
+# Allowed values: Remux, BluRay, WEB-DL, WEBRip, HDTV, PDTV, DVDRip, BDRip,
+# BRRip, DVDR, CAM, TS, TC, SCR
+sources:
+  - {value: Remux,  pattern: '(?i)\bRemux\b'}
+  - {value: BluRay, pattern: '(?i)\b(Blu[\.\-\s]?Ray|BDRemux)\b'}
+  - {value: WEB-DL, pattern: '(?i)\bWEB[\.\-\s]?DL\b'}
+  - {value: WEBRip, pattern: '(?i)\bWEB[\.\-\s]?Rip\b'}
+  # Bare "WEB" is treated as WEB-DL; it must come after the two specific forms.
+  - {value: WEB-DL, pattern: '(?i)\bWEB\b'}
+  - {value: HDTV,   pattern: '(?i)\bHDTV\b'}
+  - {value: PDTV,   pattern: '(?i)\bPDTV\b'}
+  - {value: DVDRip, pattern: '(?i)\bDVD[\.\-\s]?Rip\b'}
+  - {value: BDRip,  pattern: '(?i)\bBD[\.\-\s]?Rip\b'}
+  - {value: BRRip,  pattern: '(?i)\bBR[\.\-\s]?Rip\b'}
+  - {value: DVDR,   pattern: '(?i)\bDVDR\b'}
+  - {value: CAM,    pattern: '(?i)\bCAM(?:Rip)?\b'}
+  - {value: TS,     pattern: '(?i)\b(?:HD[\.\-\s]?)?TS(?:Rip)?\b'}
+  - {value: TC,     pattern: '(?i)\bTC(?:Rip)?\b'}
+  - {value: SCR,    pattern: '(?i)\bSCR(?:eener)?\b'}
+
+# Allowed values: x265, x264, H.265, H.264, AV1, XviD, DivX, VP9, MPEG-2
+video_codecs:
+  - {value: x265,   pattern: '(?i)\b[xh][\.\-\s]?265\b'}
+  - {value: x265,   pattern: '(?i)\bHEVC\b'}
+  - {value: x264,   pattern: '(?i)\b[xh][\.\-\s]?264\b'}
+  - {value: x264,   pattern: '(?i)\bAVC\b'}
+  - {value: AV1,    pattern: '(?i)\bAV1\b'}
+  - {value: XviD,   pattern: '(?i)\bXviD\b'}
+  - {value: DivX,   pattern: '(?i)\bDivX\b'}
+  - {value: VP9,    pattern: '(?i)\bVP9\b'}
+  - {value: MPEG-2, pattern: '(?i)\bMPEG[\.\-\s]?2\b'}
+
+# Allowed values: Atmos, TrueHD, DTS-HD MA, DTS-HD, DTS:X, DTS, DD5.1, DDP5.1,
+# DDP, EAC3, AC3, FLAC, LPCM, AAC, MP3
+audio:
+  - {value: Atmos,     pattern: '(?i)\bAtmos\b'}
+  - {value: TrueHD,    pattern: '(?i)\bTrueHD\b'}
+  - {value: DTS-HD MA, pattern: '(?i)\bDTS[\.\-\s]?HD[\.\-\s]?MA\b'}
+  - {value: DTS-HD,    pattern: '(?i)\bDTS[\.\-\s]?HD\b'}
+  - {value: 'DTS:X',   pattern: '(?i)\bDTS[\.\-\s]?X\b'}
+  - {value: DTS,       pattern: '(?i)\bDTS\b'}
+  - {value: DD5.1,     pattern: '(?i)\bDD[\.\-\s]?P?[\.\-\s]?5[\.\s]1\b'}
+  - {value: DDP,       pattern: '(?i)\bDDP\b'}
+  - {value: EAC3,      pattern: '(?i)\bE[\.\-]?AC[\.\-]?3\b'}
+  - {value: AC3,       pattern: '(?i)\bAC[\.\-]?3\b'}
+  - {value: FLAC,      pattern: '(?i)\bFLAC\b'}
+  - {value: LPCM,      pattern: '(?i)\bLPCM\b'}
+  - {value: AAC,       pattern: '(?i)\bAAC\b'}
+  - {value: MP3,       pattern: '(?i)\bMP3\b'}
+
+# Allowed values: HDR10+, HDR10, DV, HLG
+hdr:
+  - {value: HDR10+, pattern: '(?i)\bHDR10\+'}
+  - {value: HDR10,  pattern: '(?i)\bHDR10\b'}
+  - {value: HDR10,  pattern: '(?i)\bHDR\b'}
+  - {value: DV,     pattern: '(?i)\b(?:DV|DoVi|Dolby[\.\-\s]?Vision)\b'}
+  - {value: HLG,    pattern: '(?i)\bHLG\b'}
+
+# `episode` must capture season in group 1 and episode in group 2.
+# `season` must capture the season in group 1; it is tried only when `episode`
+# does not match, so a season-pack release still yields its season.
+season_episode:
+  episode: '(?i)S(\d{1,2})E(\d{1,3})'
+  season:  '(?i)S(\d{1,2})(?:[^E]|$)'
+
+# The group name, captured in group 1 — conventionally the last word after a
+# hyphen. Unicode letters/digits (\pL/\pN), not just ASCII, so a non-Latin group
+# on a Russian tracker is captured instead of dropped.
+release_group: '-([\pL\pN]+)(?:\[.*\])?$'
+
+# Boolean markers. An omitted entry simply leaves that flag always false.
+flags:
+  proper:    '(?i)\bPROPER\b'
+  repack:    '(?i)\bREPACK\b'
+  extended:  '(?i)\bEXTENDED\b'
+  hardcoded: '(?i)\bHC\b'
+  three_d:   '(?i)\b3D\b'
+  complete:  '(?i)\bCOMPLETE\b'
