@@ -1,12 +1,13 @@
-# Omnarr Indexers
+# Omnarr Definitions
 
-Community-maintained indexer definitions and parsing rules for [Omnarr](https://github.com/omnarr/omnarr).
+Indexer definitions and parsing rules for [Omnarr](https://github.com/omnarr/omnarr).
 
-Custom formats and quality profiles are **not** kept here. Omnarr reads those straight from
-[TRaSH-Guides/Guides](https://github.com/TRaSH-Guides/Guides), which is registered as a
-repository out of the box — a vendored copy would only go stale.
+Omnarr syncs this repository on startup and every 6 hours. You can also trigger a sync from
+**Settings → Repositories**.
 
-Omnarr syncs this repository automatically on startup and every 6 hours. You can also trigger a manual sync from **Settings → Repositories**.
+Everything here is data, not code: adding a tracker, teaching the parser a naming convention a
+release group invented last week, or retuning how releases are ranked all happen by editing a file
+in this repository and waiting for the next sync. No new Omnarr build required.
 
 ---
 
@@ -18,19 +19,25 @@ parsing/
   episode-numbering.yml        # reading season/episode numbers out of filenames
   release-attributes.yml       # resolution, source, codec, audio, HDR, group, flags
   quality-tiers.yml            # how those attributes rank against each other
-  scoring.yml                  # weights, modifiers, thresholds
+  scoring.yml                  # weights, modifiers, thresholds, size bounds
   media-files.yml              # importable containers and the sample-size floor
 naming/
   templates.yml                # library layout templates
 ```
 
+### What is *not* here
+
+Custom formats and quality profiles. Omnarr reads those straight from
+[TRaSH-Guides/Guides](https://github.com/TRaSH-Guides/Guides), which it registers as a repository
+out of the box (disabled until you switch it on). A copy kept here would only go stale.
+
 ---
 
 ## Indexer Definitions
 
-Each `.yml` file in `definitions/` is a [Cardigann](https://github.com/cardigann/cardigann)-compatible indexer definition. These describe how Omnarr communicates with torrent trackers — login flows, search queries, and result parsing.
-
-### Definition Format
+Each `.yml` file in `indexers/` is a [Cardigann](https://github.com/cardigann/cardigann)-compatible
+indexer definition, describing how Omnarr talks to a tracker — login flow, search queries, and how
+to read results out of the response.
 
 ```yaml
 id: example-tracker
@@ -55,6 +62,7 @@ caps:
   modes:
     search: [q]
     movie-search: [q, imdbid]
+    tv-search: [q, season, ep]
 
 login:
   path: login.php
@@ -84,7 +92,10 @@ search:
 
 ### Lua Scripting
 
-For trackers that need logic beyond what YAML selectors can express, definitions can embed a Lua script via the `script` field. The Lua engine has access to HTTP helpers, DOM parsing, and the tracker's configuration — useful for API-based trackers, custom authentication flows, or complex result extraction.
+For trackers that need logic beyond what YAML selectors can express, a definition can embed a Lua
+script via the `script` field. The Lua engine has HTTP helpers, DOM parsing and access to the
+tracker's configuration — useful for API-based trackers, unusual authentication, or result
+extraction that selectors can't reach.
 
 ```yaml
 id: api-tracker
@@ -111,70 +122,73 @@ script: |
 
 ---
 
-## TRaSH Guide Presets
+## Parsing Rules
 
-The `docs/json/` directory contains quality profile presets and custom format definitions sourced from [TRaSH Guides](https://trash-guides.info). These let you apply curated quality profiles to Omnarr with a single click.
+The files under `parsing/` and `naming/` hold everything Omnarr needs to read a release name, decide
+how good it is, and file it in the library. Each is documented inline; the short version:
 
-### Custom Formats (`docs/json/radarr/cf/`)
-
-Each JSON file defines a custom format with scoring rules:
-
-```json
-{
-  "trash_id": "820b09bb9acbfde9c35c71e0e565dad8",
-  "trash_scores": { "default": 50 },
-  "name": "1080p",
-  "specifications": [
-    {
-      "name": "1080p",
-      "implementation": "ResolutionSpecification",
-      "negate": false,
-      "required": true,
-      "fields": { "value": 1080 }
-    }
-  ]
-}
-```
-
-Supported specification types:
-
-| Implementation | Matches on |
+| File | Decides |
 |---|---|
-| `ReleaseTitleSpecification` | Release title regex |
-| `ResolutionSpecification` | Video resolution |
-| `SourceSpecification` | Media source (BluRay, WEB-DL, etc.) |
-| `QualityModifierSpecification` | Quality modifier (Remux, etc.) |
-| `ReleaseGroupSpecification` | Release group name |
-| `IndexerFlagSpecification` | Indexer flags |
+| `episode-numbering.yml` | which episode a downloaded file is — `SxxExx`, `1x05`, and the bare running numbers anime releases use |
+| `release-attributes.yml` | what a release *is* — resolution, source, codec, audio, HDR, group, PROPER/REPACK/… |
+| `quality-tiers.yml` | how much better BluRay is than WEBRip, 2160p than 1080p, Atmos than AAC |
+| `scoring.yml` | how those combine into one number, plus penalties and plausible size ranges |
+| `media-files.yml` | which containers count as video, and the floor that separates an episode from a sample |
+| `naming/templates.yml` | the folder and file names written into the library |
 
-### Quality Profiles (`docs/json/radarr/quality-profiles/`)
+### Movies and series
 
-Each JSON file defines a complete quality profile preset — quality tier ordering, cutoff, upgrade rules, and which custom formats to apply with their scores. Apply these from **Settings → Quality Profiles → Import Preset** in the Omnarr UI.
+The rules cover both. Where the two differ, the file says so explicitly rather than assuming a film:
 
-Available presets include:
+- **`scoring.yml`** gives separate size bounds for a film, a single episode and a season pack.
+  Omnarr picks the range from the library's media type and the release title — a season pack is a
+  series release naming a season with no episode, or one marked `COMPLETE`. Judging a 200 MB episode
+  against a film's floor would penalise it for being exactly the size an episode should be.
+- **`episode-numbering.yml`** is series-only by nature, and covers both the scene convention
+  (`S02E05`) and the anime one (`Show II - 13`), including numbering that runs within a season and
+  numbering that runs across the whole series.
+- **`naming/templates.yml`** has separate templates for films and for series folders, seasons and
+  episodes.
 
-- **HD Bluray + WEB** — 720p/1080p Bluray and WEB sources
-- **Remux + WEB 1080p / 2160p** — highest quality at each resolution
-- **UHD Bluray + WEB** — 4K Bluray and WEB sources
-- **SQP 1–5** — Size Quality Profiles (bandwidth-conscious tiers)
-- **Anime Remux 1080p** — anime-optimised profile
-- Language-specific variants (French, German)
+### Validation
+
+Every file is checked when it loads. A pattern that won't compile, a value the application doesn't
+recognise, weights that can't produce a usable score, an empty container list — each is rejected
+with the previously loaded rules left in force. A broken definition can't disarm a stage of the
+pipeline; it just doesn't take effect, and the reason is logged.
+
+A rule file is the **whole** rule set for its area, not a patch over the defaults. Ship a
+`scoring.yml` and it replaces scoring entirely, so include every section.
+
+### A trap worth knowing
+
+Go's regexp `\b` is an **ASCII** word boundary — it never matches next to a non-ASCII letter. A
+pattern like `\bБлюрей\b` will silently never match. Anchor non-Latin tokens some other way, or
+leave them unanchored. The `tv-dash-number` pattern in `episode-numbering.yml` anchors on the dash
+for exactly this reason.
 
 ---
 
-## Adding Custom Repositories
+## Adding Your Own Repository
 
-Omnarr supports multiple definition repositories. Add your own via **Settings → Repositories → Add Repository** with any Git URL. Definitions from later repositories override earlier ones by ID, so you can fork this repo and customise specific trackers without losing upstream updates.
+Omnarr supports multiple definition repositories. Add one via **Settings → Repositories → Add
+Repository** with any Git URL. Later repositories override earlier ones by ID, so you can fork this
+one and change specific trackers or rules without losing upstream updates to the rest.
+
+Repositories that carry far more than Omnarr reads can restrict their checkout to the paths that
+matter, which is how the TRaSH Guides repository is fetched as 2 MB rather than 72 MB.
 
 ---
 
 ## Contributing
 
 1. Fork this repository
-2. Add or modify definitions/presets
+2. Add or modify a definition or rule file
 3. Submit a pull request
 
-For indexer definitions, test against the target tracker before submitting. For TRaSH presets, follow the [TRaSH Guides JSON schema](https://trash-guides.info).
+Test an indexer definition against the tracker before submitting. For parsing rules, check the
+change against real release names — these run against every release Omnarr sees, and a pattern that
+fires wrongly is worse than one that doesn't fire at all.
 
 ## License
 

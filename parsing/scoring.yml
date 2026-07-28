@@ -59,8 +59,17 @@ usenet_age_penalties:
   - {older_than_days: 1500, penalty: -0.05}
   - {older_than_days: 365, penalty: -0.02}
 
-# A release outside these bounds is implausible for a feature and takes the
-# odd_size penalty. Megabytes. Set either to 0 to leave that side unbounded.
+# A release whose size falls outside the range plausible for what it holds takes
+# the odd_size penalty. Megabytes; set either side to 0 to leave it unbounded.
+#
+# What a release holds is worked out from the library's media type and the
+# release title: a film for movies; for series, a season pack when the title
+# names a season without an episode or is marked COMPLETE, otherwise a single
+# episode. The three ranges are very different — a 200 MB episode is
+# unremarkable where a 200 MB film is a red flag, and a 4K remux season pack
+# dwarfs any single film — so one set of bounds would penalise good TV at both
+# ends.
 size_bounds_mb:
-  min_movie: 300
-  max_movie: 81920
+  movie:   {min: 300, max: 81920}
+  episode: {min: 50, max: 20480}
+  season:  {min: 300, max: 512000}
