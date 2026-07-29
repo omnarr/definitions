@@ -51,6 +51,18 @@ filename_patterns:
 # mistaken for an episode.
 tag_groups: '\[[^\]]*\]|\([^)]*\)'
 
+# A bracket holding nothing but a 1-3 digit number is the episode, not a tag:
+# "Ore_dake_Level_Up_na_Ken_[01]_[AniLibria_TV]_[WEBRip_1080p].mkv". Read against
+# the unstripped name, since tag_groups would take the number away with the tags
+# beside it — which is why this cannot be an ordinary episode pattern.
+#
+# Digits-only is what separates it from those tags: [1080p] and [AniLibria_TV]
+# carry letters, and a 4-digit year is out of range. It applies only when the
+# name yields no number outside its brackets, so an incidental one — a "(1)"
+# duplicate suffix, a title like "Show (3) - 05" — cannot outrank the real
+# trailing number. Two such brackets disagreeing means neither is used.
+bracketed_number: '[\[(](\d{1,3})[\])]'
+
 # Anime re-release suffix, normalising 01v2 to 01. Group 1 is the number.
 version_suffix: '(?i)^(\d{1,3})v\d+$'
 
