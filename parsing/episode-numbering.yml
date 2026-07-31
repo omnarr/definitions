@@ -96,8 +96,12 @@ season_markers:
 
 # A pack spanning several seasons states no single season, so no season-relative
 # reading applies to it. Matching any of these abandons season detection outright.
+#
+# Group 1 is the first season of the range. It is what lets such a pack be read
+# with absolute numbering — its files run straight through the range — while
+# still refusing a reading that starts before the season the range names.
 season_ranges:
-  - '(?i)\bS(?:easons?)?\s*\d{1,2}\s*-\s*S?\d{1,2}\b'
+  - '(?i)\bS(?:easons?)?\s*(\d{1,2})\s*-\s*S?\d{1,2}\b'
 
 # A roman numeral standing on its own is the anime convention for a sequel
 # season: "Mushoku Tensei II - 13" is season 2, episode 13. Only uppercase
