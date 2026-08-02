@@ -17,7 +17,10 @@
 version: 1
 
 # Standalone 4-digit year (19xx or 20xx), captured in group 1.
-year: '[\.\s\-\(]((?:19|20)\d{2})[\.\s\-\)]'
+# Brackets, commas and slashes count as separators too: Russian trackers write
+# the year inside the metadata block ("[1999, США, вестерн, BDRip 1080p]"), and
+# without them neither the year nor the title cut that depends on it is found.
+year: '[\.\s\-\(\[,/]((?:19|20)\d{2})[\.\s\-\)\],/]'
 
 # Allowed values: 2160p, 1080p, 720p, 576p, 480p
 resolutions:
