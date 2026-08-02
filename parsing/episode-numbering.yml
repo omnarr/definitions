@@ -44,7 +44,13 @@ filename_patterns:
     - '(?i)(?:^|[.\s_-])E(\d{2,3})(?:[.\s_-]|$)'
 
   # A season taken from a parent directory name, captured in group 1.
-  season_directory: '(?i)Season\s*(\d{1,2})'
+  #
+  # "Season 02" is the Western convention; anime and Russian-tracker packs write
+  # the folder as "[S02 2025]", "S02" or "Сезон 2", and matching only the first
+  # cost a two-season pack its season boundary entirely. The bare-S branch needs
+  # a non-alphanumeric before it so it cannot fire inside a word — the "s" in
+  # "[Xspitfire911]" is preceded by a letter and is not a season.
+  season_directory: '(?i)(?:season|сезон|saison|staffel|(?:^|[^\p{L}\p{N}])s)[\s._-]*(\d{1,2})(?:[^\p{L}\p{N}]|$)'
 
 # Bracketed sections — release group, quality, codec, CRC — stripped before
 # looking for a running number, so their digits (1080p, 2026, x264) can't be
