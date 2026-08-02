@@ -30,16 +30,22 @@ resolution_scores:
   576p: 0.2
   480p: 0.2
 
+# BDRip sits above the web sources and below an untouched disc: it is a re-encode,
+# but of Blu-ray, and a Blu-ray bitrate re-encoded still carries more than a web
+# stream re-encoded. It previously shared 0.4 with DVDRip, which ranked every
+# anime BD encode below the WEBRip of the same episode and made replacing one
+# with the other look like a downgrade. BRRip stays lower: it is the older
+# convention, usually a rip of a rip.
 source_scores:
   Remux: 1.0
   BluRay: 1.0
+  BDRip: 0.85
   WEB-DL: 0.8
   WEBRip: 0.7
+  BRRip: 0.65
   HDTV: 0.5
   PDTV: 0.5
   DVDRip: 0.4
-  BDRip: 0.4
-  BRRip: 0.4
   CAM: 0.1
   TS: 0.1
   TC: 0.1
